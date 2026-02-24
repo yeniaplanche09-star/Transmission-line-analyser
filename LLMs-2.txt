@@ -1,0 +1,176 @@
+================================================================================
+ LLMs.txt — Historial de interacciones con Modelos de Lenguaje (LLMs)
+ Proyecto: Calculadora de Líneas de Transmisión v2.0
+================================================================================
+
+Plataforma utilizada : Claude (Anthropic) — claude.ai
+Modelo               : Claude Sonnet 4.6
+Fecha de inicio      : Febrero 2026
+Asignatura           : Optativa I: Aplicaciones Web
+Universidad          : Universidad de Oriente
+
+--------------------------------------------------------------------------------
+INTERACCIÓN 1
+--------------------------------------------------------------------------------
+Rol    : Usuario
+Prompt :
+  [Archivo adjunto: DOCTYPE_html.docx]
+  (Se compartió el archivo HTML inicial de la calculadora embebida en un .docx)
+
+Rol    : Asistente (Claude)
+Respuesta resumida :
+  Análisis del archivo. Se identificó que contiene el código fuente completo
+  de una calculadora profesional de líneas de transmisión en HTML/CSS/JS,
+  todo embebido en un solo archivo HTML. Se destacaron las funcionalidades
+  presentes: Diagrama de Smith SVG, gráficas Canvas V/I y onda estacionaria,
+  cálculo de Γ, ROE, Zin, λ, soporte bilingüe y temas claro/oscuro.
+
+--------------------------------------------------------------------------------
+INTERACCIÓN 2
+--------------------------------------------------------------------------------
+Rol    : Usuario
+Prompt : "Entonces la app está bastante bien?"
+
+Rol    : Asistente (Claude)
+Respuesta resumida :
+  Evaluación positiva de la arquitectura (clases separadas, módulo Complex,
+  accesibilidad ARIA, responsive). Se señalaron 5 puntos de mejora:
+  1. Arcos del Diagrama de Smith con fórmula geométrica imprecisa en extremos.
+  2. Ausencia de líneas con pérdidas (α siempre = 0).
+  3. Gráfica V/I con eje Y compartido → curvas aplastadas si escalas difieren.
+  4. Circuito abierto simulado con ZL = 999999 (no elegante ni correcto).
+  5. Sin validación del cortocircuito en modo admitancia (división por cero).
+
+--------------------------------------------------------------------------------
+INTERACCIÓN 3
+--------------------------------------------------------------------------------
+Rol    : Usuario
+Prompt : "Que puedes mejorar"
+
+Rol    : Asistente (Claude)
+Respuesta resumida :
+  Se presentaron opciones interactivas al usuario para seleccionar mejoras.
+  El usuario seleccionó las 5 mejoras señaladas en la evaluación anterior.
+
+--------------------------------------------------------------------------------
+INTERACCIÓN 4
+--------------------------------------------------------------------------------
+Rol    : Usuario
+Prompt :
+  "El Diagrama de Smith está dibujado manualmente con SVG, lo cual funciona
+   pero los arcos de reactancia tienen una fórmula geométrica que puede dar
+   puntos imprecisos en casos extremos / No hay líneas de transmisión con
+   pérdidas (constante de atenuación α = 0 siempre) / La gráfica V/I
+   normaliza con yMax * 1.1 pero si los valores son muy distintos entre V
+   e I, una curva puede quedar aplastada visualmente / El "circuito abierto"
+   usa zlReal = 999999 en lugar de manejar el caso matemáticamente como ∞ /
+   No hay validación cuando ZLr = 0 y ZLi = 0 (cortocircuito), que
+   matemáticamente es válido pero podría generar divisiones problemáticas
+   en algunos cálculos"
+
+Rol    : Asistente (Claude)
+Respuesta resumida :
+  Se implementaron las 5 mejoras directamente sobre el archivo HTML original:
+
+  FIX 1 — Arcos de Smith:
+    Reemplazada la fórmula geométrica por muestreo paramétrico (600 puntos
+    por arco). En el plano Γ, cada arco de reactancia x es un círculo de
+    centro (1, 1/x) y radio 1/|x|. Se muestrean 600 puntos y se recortan
+    los que quedan fuera del disco unitario (|Γ| ≤ 1). Elimina errores de
+    posicionamiento en valores extremos (x = 0.2, x = 10, etc.).
+
+  FIX 2 — Líneas con pérdidas (α ≠ 0):
+    Se añadieron funciones complejas sinh/cosh/tanh al módulo Complex.
+    La constante de propagación pasa a ser γ = α + jβ.
+    Zin se calcula con la fórmula general: Z0·[ZL + Z0·tanh(γl)] / [Z0 + ZL·tanh(γl)].
+    La distribución V/I incluye la envolvente e^(−αz).
+    Se añadió un campo α con unidades dB/m ↔ Np/m (factor: ln(10)/20 ≈ 0.1151 Np/m por dB/m).
+
+  FIX 3 — Doble eje Y en gráfica V/I:
+    Cada curva recibe su propio yMaxOverride independiente.
+    Se añadió drawRightAxis() que dibuja el eje derecho con escala de |I|·Z₀
+    en color rojo, con línea punteada y marcas numéricas.
+
+  FIX 4 — Circuito abierto correcto:
+    Se eliminó el truco ZL = 999999. Se añadió un checkbox "ZL = ∞ (Abierto)"
+    con flag isOpen. Cuando está activo: Γ_L = +1 (reflexión total en fase),
+    Zin = Z0/tanh(γl). Los campos ZL se deshabilitan automáticamente.
+
+  FIX 5 — Cortocircuito en modo admitancia:
+    Se añadió validación den < 1e-10 antes de calcular yn = zn⁻¹.
+    Cuando zn = 0 + j0 y está activo el modo admitancia, yn → ∞ se
+    representa en el borde izquierdo del Smith chart (Γ = −1), sin NaN.
+
+  Resultado: archivo HTML mejorado con todas las correcciones aplicadas.
+
+--------------------------------------------------------------------------------
+INTERACCIÓN 5
+--------------------------------------------------------------------------------
+Rol    : Usuario
+Prompt :
+  "La app web se entrega con los archivos HTML5, CSS y Javascript separados,
+   no embebidos en el html, lo expliqué varias veces. Aunque todo en el mismo
+   html funcione, no es profesional hacerlo ya que no es modular ni mantenible,
+   y mucho menos escalable. También orienté que deben publicarlo en el
+   repositorio Github con los archivos incluidos, incluyendo el readme.txt y
+   el LLMs.txt con el historial de interacciones que hicieron en los LLMs empleados."
+
+Rol    : Asistente (Claude)
+Respuesta resumida :
+  Reconocimiento del error de no separar los archivos desde el inicio.
+  Reestructuración completa del proyecto en arquitectura modular:
+
+  Archivos generados:
+  ├── index.html      → Solo estructura HTML5 semántica, sin CSS ni JS inline.
+  │                     Referencia estilos y scripts mediante <link> y <script src>.
+  ├── styles.css      → Todos los estilos: variables CSS, layout grid/flex,
+  │                     componentes, animaciones, accesibilidad, responsive.
+  └── js/
+      ├── themes.js   → Objeto themes{} y función applyTheme(). Persistencia
+      │                 en localStorage.
+      ├── i18n.js     → Objeto translations{es, en} y función setLanguage().
+      │                 Actualiza todos los elementos data-i18n del DOM.
+      ├── complex.js  → Módulo Complex con: create, add, sub, mul, div, abs,
+      │                 arg, sinh, cosh, tanh, toString. Completamente
+      │                 independiente del DOM.
+      ├── model.js    → Clase TransmissionLineModel. Encapsula la física:
+      │                 validate(), compute(), computeZin(), computeExtrema(),
+      │                 getDistribution(). Depende solo de complex.js.
+      ├── smith.js    → Clase SmithChartRenderer. Renderizado SVG del diagrama
+      │                 de Smith. Depende de complex.js.
+      ├── chart.js    → Clase CanvasChart. Gráficas con Canvas 2D. Soporta
+      │                 doble eje Y (drawRightAxis). Independiente de otros módulos.
+      └── app.js      → Clase AppController. Orquesta todos los módulos,
+                        gestiona eventos DOM, validación, exportación, temas
+                        e idioma. Punto de entrada vía DOMContentLoaded.
+
+  Orden de carga de scripts (respetando dependencias):
+    themes.js → i18n.js → complex.js → model.js → smith.js → chart.js → app.js
+
+  También se generaron README.txt y LLMs.txt para inclusión en el repositorio
+  GitHub del proyecto.
+
+--------------------------------------------------------------------------------
+OBSERVACIONES GENERALES SOBRE EL USO DEL LLM
+--------------------------------------------------------------------------------
+
+• El LLM fue útil para generar código funcional y correcto matemáticamente,
+  implementar los arcos paramétricos del Diagrama de Smith y las fórmulas
+  hiperbólicas complejas para líneas con pérdidas.
+
+• Fue necesario corregir la forma de entrega: el LLM inicialmente no respetó
+  la indicación del docente de separar HTML, CSS y JS en archivos distintos.
+  El código generado era funcionalmente correcto pero arquitectónicamente
+  incorrecto para un proyecto académico y profesional.
+
+• Lección aprendida: las instrucciones del proyecto deben especificarse con
+  claridad al inicio de la conversación con el LLM para evitar retrabajos.
+  La arquitectura y estructura de archivos es una decisión de diseño que el
+  LLM no asume por defecto si no se indica explícitamente.
+
+• Todo el código generado fue revisado y validado por los estudiantes antes
+  de ser incorporado al proyecto final.
+
+================================================================================
+Fin del historial de interacciones
+================================================================================

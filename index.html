@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="appTitle">Calculadora Profesional de Líneas de Transmisión | RF & Microondas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- ===== CABECERA ===== -->
+    <header class="app-header" role="banner">
+        <div class="logo-area" aria-label="Logo de la aplicación">
+            <i class="fas fa-satellite-dish logo-icon" aria-hidden="true"></i>
+            <div class="app-title">
+                <h1 data-i18n="headerTitle" id="app-title">Transmission Line Analyzer</h1>
+                <p data-i18n="headerSubtitle">Herramienta profesional para RF y microondas</p>
+            </div>
+        </div>
+        <nav class="header-actions" role="navigation" aria-label="Navegación principal">
+            <div class="language-selector">
+                <button class="btn-outline" id="langBtn"
+                        aria-haspopup="true" aria-expanded="false" aria-controls="langDropdown">
+                    <i class="fas fa-globe" aria-hidden="true"></i>
+                    <span data-i18n="language">Español</span>
+                </button>
+                <div class="lang-dropdown" id="langDropdown" role="menu" aria-label="Selección de idioma">
+                    <a href="#" data-lang="es" role="menuitem">🇪🇸 Español</a>
+                    <a href="#" data-lang="en" role="menuitem">🇬🇧 English</a>
+                </div>
+            </div>
+            <button class="btn-outline" id="themeToggle" aria-label="Cambiar tema">
+                <i class="fas fa-moon" aria-hidden="true"></i>
+                <span data-i18n="theme">Tema</span>
+            </button>
+            <button class="btn-outline" id="helpBtn" aria-label="Mostrar ayuda">
+                <i class="fas fa-question-circle" aria-hidden="true"></i>
+                <span data-i18n="help">Ayuda</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- ===== CONTENIDO PRINCIPAL ===== -->
+    <div class="app-container" id="main-content" role="main">
+
+        <!-- Panel de parámetros -->
+        <aside class="control-panel" role="complementary" aria-label="Panel de parámetros">
+            <div class="panel-header">
+                <i class="fas fa-sliders-h" aria-hidden="true"></i>
+                <h2 data-i18n="parametersTitle">Parámetros de entrada</h2>
+            </div>
+
+            <form id="inputForm" novalidate aria-label="Parámetros de línea de transmisión">
+
+                <!-- Z0 -->
+                <div class="input-group">
+                    <label for="z0">
+                        <i class="fas fa-bolt" aria-hidden="true"></i>
+                        <span data-i18n="z0Label">Z₀ (Impedancia característica)</span>
+                    </label>
+                    <span id="z0-hint" class="input-hint" data-i18n="z0Hint">Valores típicos: 50 Ω (RF), 75 Ω (TV)</span>
+                    <div class="input-row">
+                        <input type="number" id="z0" class="input-field"
+                               value="50" min="0.1" max="10000" step="0.1" required
+                               aria-required="true" aria-describedby="z0-hint errorZ0" aria-invalid="false">
+                        <select id="z0Unit" class="unit-select" aria-label="Unidad de impedancia">
+                            <option value="1">Ω</option>
+                            <option value="1000">kΩ</option>
+                        </select>
+                    </div>
+                    <div class="error-message" id="errorZ0" role="alert" aria-live="polite" data-i18n-error="errorPositive">
+                        <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                        <span>Debe ser un número positivo</span>
+                    </div>
+                </div>
+
+                <!-- ZL real -->
+                <div class="input-group">
+                    <label for="zlReal">
+                        <i class="fas fa-microchip" aria-hidden="true"></i>
+                        <span data-i18n="zlRealLabel">ZL – Parte real (R)</span>
+                    </label>
+                    <span id="zlReal-hint" class="input-hint" data-i18n="zlRealHint">Resistencia de carga</span>
+                    <div class="input-row">
+                        <input type="number" id="zlReal" class="input-field"
+                               value="75" min="-10000" max="10000" step="0.1" required
+                               aria-required="true" aria-describedby="zlReal-hint errorZlReal" aria-invalid="false">
+                        <span class="static-unit">Ω</span>
+                    </div>
+                    <div class="error-message" id="errorZlReal" role="alert" aria-live="polite" data-i18n-error="errorInvalid">
+                        <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                        <span>Valor inválido</span>
+                    </div>
+                </div>
+
+                <!-- ZL imaginaria -->
+                <div class="input-group">
+                    <label for="zlImag">
+                        <i class="fas fa-wave-square" aria-hidden="true"></i>
+                        <span data-i18n="zlImagLabel">ZL – Parte imaginaria (X)</span>
+                    </label>
+                    <span id="zlImag-hint" class="input-hint" data-i18n="zlImagHint">+ inductiva, − capacitiva</span>
+                    <div class="input-row">
+                        <input type="number" id="zlImag" class="input-field"
+                               value="25" min="-10000" max="10000" step="0.1" required
+                               aria-required="true" aria-describedby="zlImag-hint errorZlImag" aria-invalid="false">
+                        <span class="static-unit">jΩ</span>
+                    </div>
+                    <div class="error-message" id="errorZlImag" role="alert" aria-live="polite" data-i18n-error="errorInvalid">
+                        <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                        <span>Valor inválido</span>
+                    </div>
+                </div>
+
+                <!-- Frecuencia -->
+                <div class="input-group">
+                    <label for="freq">
+                        <i class="fas fa-broadcast-tower" aria-hidden="true"></i>
+                        <span data-i18n="freqLabel">Frecuencia</span>
+                    </label>
+                    <span id="freq-hint" class="input-hint" data-i18n="freqHint">Frecuencia de operación</span>
+                    <div class="input-row">
+                        <input type="number" id="freq" class="input-field"
+                               value="100" min="0.001" max="1000000000000" step="0.001" required
+                               aria-required="true" aria-describedby="freq-hint errorFreq" aria-invalid="false">
+                        <select id="freqUnit" class="unit-select" aria-label="Unidad de frecuencia">
+                            <option value="1">Hz</option>
+                            <option value="1000">kHz</option>
+                            <option value="1000000" selected>MHz</option>
+                            <option value="1000000000">GHz</option>
+                        </select>
+                    </div>
+                    <div class="error-message" id="errorFreq" role="alert" aria-live="polite" data-i18n-error="errorFreq">
+                        <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                        <span>Frecuencia positiva requerida</span>
+                    </div>
+                </div>
+
+                <!-- Longitud -->
+                <div class="input-group">
+                    <label for="length">
+                        <i class="fas fa-ruler" aria-hidden="true"></i>
+                        <span data-i18n="lengthLabel">Longitud de línea</span>
+                    </label>
+                    <span id="length-hint" class="input-hint" data-i18n="lengthHint">Longitud física o en longitudes de onda</span>
+                    <div class="input-row">
+                        <input type="number" id="length" class="input-field"
+                               value="0.25" min="0" max="1000" step="0.0001" required
+                               aria-required="true" aria-describedby="length-hint errorLength" aria-invalid="false">
+                        <select id="lengthUnit" class="unit-select" aria-label="Unidad de longitud">
+                            <option value="1">m</option>
+                            <option value="0.01">cm</option>
+                            <option value="0.001">mm</option>
+                            <option value="lambda" data-i18n-option="lambda">λ</option>
+                        </select>
+                    </div>
+                    <div class="error-message" id="errorLength" role="alert" aria-live="polite" data-i18n-error="errorNonNegative">
+                        <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                        <span>Longitud no negativa</span>
+                    </div>
+                </div>
+
+                <!-- Factor de velocidad -->
+                <div class="input-group">
+                    <label for="vf">
+                        <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                        <span data-i18n="vfLabel">Factor de velocidad (v/c)</span>
+                    </label>
+                    <span id="vf-hint" class="input-hint" data-i18n="vfHint">0.66 coaxial, 0.8 bifilar, 1.0 aire</span>
+                    <input type="number" id="vf" class="input-field"
+                           value="0.66" min="0.01" max="1" step="0.01" required
+                           aria-required="true" aria-describedby="vf-hint errorVf" aria-invalid="false">
+                    <div class="error-message" id="errorVf" role="alert" aria-live="polite" data-i18n-error="errorVf">
+                        <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                        <span>Debe estar entre 0.01 y 1</span>
+                    </div>
+                </div>
+
+                <!-- Atenuación α -->
+                <div class="input-group">
+                    <label for="alpha">
+                        <i class="fas fa-signal" aria-hidden="true"></i>
+                        <span>α — Constante de atenuación</span>
+                    </label>
+                    <span class="input-hint">0 = línea sin pérdidas. Incluye pérdidas del conductor y el dieléctrico.</span>
+                    <div class="input-row">
+                        <input type="number" id="alpha" class="input-field"
+                               value="0" min="0" max="10000" step="0.01" aria-label="Constante de atenuación">
+                        <select id="alphaUnit" class="unit-select" aria-label="Unidad de atenuación">
+                            <option value="0.1151292546" selected>dB/m</option>
+                            <option value="1">Np/m</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Opciones -->
+                <div style="margin: 1rem 0; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="admittanceMode" aria-label="Modo admitancia">
+                        <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+                        <span data-i18n="admittanceMode">Modo admitancia</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="showConstVswr" checked aria-label="Mostrar círculo ROE">
+                        <i class="fas fa-chart-line" aria-hidden="true"></i>
+                        <span data-i18n="showVswrCircle">Mostrar círculo ROE</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="openCircuit" aria-label="Circuito abierto">
+                        <i class="fas fa-unlink" aria-hidden="true"></i>
+                        <span>ZL = ∞ (Abierto)</span>
+                    </label>
+                </div>
+
+                <!-- Botones -->
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-primary" id="calcBtn">
+                        <i class="fas fa-calculator" aria-hidden="true"></i>
+                        <span data-i18n="calcBtn">Calcular</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="copyBtn">
+                        <i class="fas fa-copy" aria-hidden="true"></i>
+                        <span data-i18n="copyBtn">Copiar resultados</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="resetBtn">
+                        <i class="fas fa-undo-alt" aria-hidden="true"></i>
+                        <span data-i18n="resetBtn">Restablecer</span>
+                    </button>
+                </div>
+
+                <!-- Ejemplos -->
+                <div class="examples-bar" role="group" aria-label="Ejemplos predefinidos">
+                    <span class="example-chip" data-example="corto"    data-i18n="exampleShort"   tabindex="0" role="button">Corto</span>
+                    <span class="example-chip" data-example="abierto"  data-i18n="exampleOpen"    tabindex="0" role="button">Abierto</span>
+                    <span class="example-chip" data-example="adaptado" data-i18n="exampleMatched" tabindex="0" role="button">Adaptado</span>
+                    <span class="example-chip" data-example="lambda4"  data-i18n="exampleQuarter" tabindex="0" role="button">λ/4</span>
+                </div>
+
+                <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+            </form>
+        </aside>
+
+        <!-- Área de visualización -->
+        <main class="viz-area" role="main" aria-label="Área de visualización">
+            <div class="viz-grid">
+
+                <div class="viz-card" role="region" aria-labelledby="vi-title">
+                    <div class="card-header">
+                        <h3 id="vi-title">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <span data-i18n="viTitle">Distribución V/I</span>
+                        </h3>
+                        <div class="card-actions">
+                            <button class="icon-btn" id="exportVi" aria-label="Exportar V/I como PNG" title="Exportar PNG">
+                                <i class="fas fa-download" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="canvasVi" role="img" aria-label="Distribución de voltaje y corriente"></canvas>
+                    </div>
+                </div>
+
+                <div class="viz-card" role="region" aria-labelledby="smith-title">
+                    <div class="card-header">
+                        <h3 id="smith-title">
+                            <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                            <span data-i18n="smithTitle">Diagrama de Smith</span>
+                        </h3>
+                        <div class="card-actions">
+                            <button class="icon-btn" id="exportSmith" aria-label="Exportar Smith como SVG" title="Exportar SVG">
+                                <i class="fas fa-download" aria-hidden="true"></i>
+                            </button>
+                            <button class="icon-btn" id="toggleSmithMode" title="Alternar impedancia/admitancia" aria-label="Alternar modo">
+                                <i class="fas fa-sync-alt" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper" style="position: relative;">
+                        <svg id="smithSvg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet"
+                             role="img" aria-label="Diagrama de Smith interactivo"></svg>
+                        <div id="smithTooltip" class="smith-tooltip" role="tooltip"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="viz-grid">
+
+                <div class="viz-card" role="region" aria-labelledby="sw-title">
+                    <div class="card-header">
+                        <h3 id="sw-title">
+                            <i class="fas fa-wave-square" aria-hidden="true"></i>
+                            <span data-i18n="swTitle">Onda estacionaria</span>
+                        </h3>
+                        <div class="card-actions">
+                            <button class="icon-btn" id="exportSw" aria-label="Exportar onda estacionaria como PNG" title="Exportar PNG">
+                                <i class="fas fa-download" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="canvasSw" role="img" aria-label="Onda estacionaria"></canvas>
+                    </div>
+                </div>
+
+                <div class="viz-card" role="region" aria-labelledby="key-params-title">
+                    <div class="card-header">
+                        <h3 id="key-params-title">
+                            <i class="fas fa-microscope" aria-hidden="true"></i>
+                            <span data-i18n="keyParamsTitle">Parámetros clave</span>
+                        </h3>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                        <div class="result-item">
+                            <div class="result-label" data-i18n="gammaLabel">|Γ|</div>
+                            <div class="result-value" id="resGamma" aria-live="polite">--</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label" data-i18n="phaseLabel">∠Γ (°)</div>
+                            <div class="result-value" id="resPhase" aria-live="polite">--</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label" data-i18n="vswrLabel">ROE</div>
+                            <div class="result-value" id="resVswr" aria-live="polite">--</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label" data-i18n="rlLabel">RL (dB)</div>
+                            <div class="result-value" id="resRl" aria-live="polite">--</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label" data-i18n="zinLabel">Zin</div>
+                            <div class="result-value" id="resZin" aria-live="polite" style="font-size:0.9rem;">--</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label" data-i18n="lambdaLabel">λ</div>
+                            <div class="result-value" id="resLambda" aria-live="polite">--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="viz-card results-panel" role="region" aria-labelledby="full-results-title">
+                <div class="card-header">
+                    <h3 id="full-results-title">
+                        <i class="fas fa-table" aria-hidden="true"></i>
+                        <span data-i18n="fullResultsTitle">Resultados completos</span>
+                    </h3>
+                </div>
+                <div class="results-grid" id="fullResults" role="list"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== PIE DE PÁGINA ===== -->
+    <footer role="contentinfo">
+        <p>
+            <strong data-i18n="university">Universidad de Oriente</strong> ·
+            <span data-i18n="faculty">Facultad de Ingenierías en Telecomunicaciones, Informática y Biomédica</span>
+        </p>
+        <p data-i18n="footerText">Optativa I: Aplicaciones Web · Semestre I-2026 · Versión profesional 2.0</p>
+    </footer>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
